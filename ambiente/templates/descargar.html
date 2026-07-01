@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Certificado</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            text-align: center;
+            margin-top: 50px;
+            background: #f4f4f4;
+        }
+
+        .card {
+            background: white;
+            border: 1px solid #ddd;
+            padding: 20px;
+            width: 400px;
+            margin: auto;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="card">
+
+    <h2>{{ certificado.nombre }}</h2>
+
+    <p>
+        <strong>Curso:</strong>
+        {{ certificado.tecnico.especialidad }}
+    </p>
+
+    <div id="qrCode" style="margin-top:20px;"></div>
+
+</div>
+
+<!-- QR -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+<script>
+    new QRCode(document.getElementById("qrCode"), {
+        text: "http://127.0.0.1:8000/verCertificado/{{ certificado.id }}/",
+        width: 180,
+        height: 180
+    });
+</script>
+
+</body>
+</html>

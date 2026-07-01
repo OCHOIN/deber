@@ -1,0 +1,43 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>eLEARNING</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link href="{% static 'img/favicon.ico' %}" rel="icon">
+<link href="{% static 'lib/animate/animate.min.css' %}" rel="stylesheet">
+<link href="{% static 'lib/owlcarousel/assets/owl.carousel.min.css' %}" rel="stylesheet">
+<link href="{% static 'css/bootstrap.min.css' %}" rel="stylesheet">
+<link href="{% static 'css/style.css' %}" rel="stylesheet">
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg bg-white navbar-light shadow sticky-top p-0">
+    <a href="/" class="navbar-brand d-flex align-items-center px-4 px-lg-5">
+        <h2 class="m-0 text-primary">eLEARNING</h2>
+    </a>
+    <div class="navbar-nav ms-auto p-4 p-lg-0">
+        <a href="/listarTecnicos/" class="nav-item nav-link">Técnicos</a>
+        <a href="/listarCursos/" class="nav-item nav-link">Cursos</a>
+        <a href="/listarCertificados/" class="nav-item nav-link">Certificados</a>
+    </div>
+</nav>
+
+{% block contenido %}
+{% endblock %}
+
+<footer class="container-fluid bg-dark text-light mt-5 p-4 text-center">
+    <p>&copy; Sistema de Gestión de Técnicos</p>
+</footer>
+
+<script src="https://code.jquery.com/jquery-3.4.1.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="{% static 'lib/wow/wow.min.js' %}"></script>
+<script src="{% static 'lib/easing/easing.min.js' %}"></script>
+<script src="{% static 'lib/waypoints/waypoints.min.js' %}"></script>
+<script src="{% static 'lib/owlcarousel/owl.carousel.min.js' %}"></script>
+<script src="{% static 'js/main.js' %}"></script>
+
+</body>
+</html>

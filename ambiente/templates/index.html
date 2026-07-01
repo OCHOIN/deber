@@ -1,0 +1,63 @@
+{% extends 'plantillaG.html' %}
+{% load static %}
+
+{% block contenido %}
+
+<!-- Carousel Start -->
+<div class="container-fluid p-0 mb-5">
+    <div class="owl-carousel header-carousel position-relative">
+
+        <div class="owl-carousel-item position-relative">
+            <img class="img-fluid" src="{% static 'img/carousel-1.jpg' %}" alt="">
+            <div class="position-absolute top-0 start-0 w-100 h-100 d-flex align-items-center"
+                style="background: rgba(24, 29, 56, .7);">
+                <div class="container">
+                    <div class="row justify-content-start">
+                        <div class="col-sm-10 col-lg-8">
+                            <h5 class="text-primary text-uppercase mb-3 animated slideInDown">
+                                Bienvenido
+                            </h5>
+
+                            <h1 class="display-3 text-white animated slideInDown">
+                                Sistema de Gestión de Técnicos
+                            </h1>
+
+                            <p class="fs-5 text-white mb-4 pb-2">
+                                Administra la información de técnicos, cursos y certificados
+                                de una manera rápida, sencilla y eficiente.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="owl-carousel-item position-relative">
+            <img class="img-fluid" src="{% static 'img/carousel-2.jpg' %}" alt="">
+            <div class="position-absolute top-0 start-0 w-100 h-100 d-flex align-items-center"
+                style="background: rgba(24, 29, 56, .7);">
+                <div class="container">
+                    <div class="row justify-content-start">
+                        <div class="col-sm-10 col-lg-8">
+                            <h5 class="text-primary text-uppercase mb-3 animated slideInDown">
+                                Plataforma Web
+                            </h5>
+
+                            <h1 class="display-3 text-white animated slideInDown">
+                                Gestión de Cursos y Certificados
+                            </h1>
+
+                            <p class="fs-5 text-white mb-4 pb-2">
+                                Consulta, edita y administra toda la información desde un solo lugar.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+<!-- Carousel End -->
+
+{% endblock %}

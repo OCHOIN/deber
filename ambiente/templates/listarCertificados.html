@@ -1,0 +1,74 @@
+{% extends "./plantillaG.html" %}
+
+{% block contenido %}
+
+<div class="container mt-4">
+
+    <h1>Lista de Certificados</h1>
+
+    <br>
+
+    <a href="/crearCertificado/" class="btn btn-primary">
+        Agregar Certificado
+    </a>
+
+    <br><br>
+
+    <table class="table table-bordered table-striped">
+
+        <thead>
+            <tr>
+                <th>Nombre</th>
+                <th>Descripción</th>
+                <th>Fecha Emisión</th>
+                <th>Fecha Vencimiento</th>
+                <th>Técnico</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+            {% for c in certificados %}
+
+            <tr>
+
+                <td>{{ c.nombre }}</td>
+                <td>{{ c.descripcion }}</td>
+                <td>{{ c.fecha_emision }}</td>
+                <td>{{ c.fecha_vencimiento }}</td>
+                <td>{{ c.tecnico }}</td>
+
+                <td>
+                    <a href="/editarCertificado/{{ c.id }}/" class="btn btn-warning btn-sm">
+                        Editar
+                    </a>
+
+                    <a href="/eliminarCertificado/{{ c.id }}/" class="btn btn-danger btn-sm" onclick="return confirm('¿Estás seguro de que deseas eliminar este certificado?');">
+                        Eliminar
+                    </a>
+
+                    <a href="/verCertificado/{{ c.id }}/" target="_blank" class="btn btn-success btn-sm">
+                        Descargar
+                    </a>
+                </td>
+
+            </tr>
+
+            {% empty %}
+
+            <tr>
+                <td colspan="6" class="text-center">
+                    No existen certificados registrados.
+                </td>
+            </tr>
+
+            {% endfor %}
+
+        </tbody>
+
+    </table>
+
+</div>
+
+{% endblock %}

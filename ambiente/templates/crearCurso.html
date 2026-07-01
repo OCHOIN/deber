@@ -1,0 +1,84 @@
+{% extends "./plantillaG.html" %}
+
+{% block contenido %}
+
+<div class="container mt-4">
+
+    <h1>Registrar Curso</h1>
+
+    <form action="/crearCurso/" method="POST">
+
+        {% csrf_token %}
+
+        <div class="mb-3">
+            <label>Nombre del Curso</label>
+            <input
+                type="text"
+                name="nombre"
+                class="form-control"
+                required
+                maxlength="100">
+        </div>
+
+        <div class="mb-3">
+            <label>Descripción</label>
+            <textarea
+                name="descripcion"
+                class="form-control"
+                required
+                maxlength="255"></textarea>
+        </div>
+
+        <div class="mb-3">
+            <label>Duración (horas)</label>
+            <input
+                type="number"
+                name="duracion"
+                class="form-control"
+                required
+                min="1">
+        </div>
+
+        <div class="mb-3">
+            <label>Fecha de Inicio</label>
+            <input
+                type="date"
+                name="fecha_inicio"
+                class="form-control"
+                required>
+        </div>
+
+        <div class="mb-3">
+            <label>Fecha de Fin</label>
+            <input
+                type="date"
+                name="fecha_fin"
+                class="form-control"
+                required>
+        </div>
+
+        <div class="mb-3">
+            <label>Técnico Responsable</label>
+            <select name="tecnico" class="form-control" required>
+                <option value="">-- Seleccione un técnico --</option>
+                {% for t in tecnicos %}
+                    <option value="{{ t.id }}">
+                        {{ t.nombre }} {{ t.apellido }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <button type="submit" class="btn btn-success">
+            Guardar
+        </button>
+
+        <a href="/listarCursos/" class="btn btn-secondary">
+            Cancelar
+        </a>
+
+    </form>
+
+</div>
+
+{% endblock %}

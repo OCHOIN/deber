@@ -1,0 +1,77 @@
+{% extends "./plantillaG.html" %}
+
+{% block contenido %}
+
+<div class="container mt-4">
+
+    <h1>Editar Certificado</h1>
+
+    <form method="POST">
+
+        {% csrf_token %}
+
+        <div class="mb-3">
+            <label>Nombre</label>
+            <input
+                type="text"
+                name="nombre"
+                class="form-control"
+                value="{{ certificado.nombre }}"
+                required
+                maxlength="100">
+        </div>
+
+        <div class="mb-3">
+            <label>Descripción</label>
+            <textarea
+                name="descripcion"
+                class="form-control"
+                required
+                maxlength="255">{{ certificado.descripcion }}</textarea>
+        </div>
+
+        <div class="mb-3">
+            <label>Fecha Emisión</label>
+            <input
+                type="date"
+                name="fecha_emision"
+                class="form-control"
+                value="{{ certificado.fecha_emision|date:'Y-m-d' }}"
+                required>
+        </div>
+
+        <div class="mb-3">
+            <label>Fecha Vencimiento</label>
+            <input
+                type="date"
+                name="fecha_vencimiento"
+                class="form-control"
+                value="{{ certificado.fecha_vencimiento|date:'Y-m-d' }}"
+                required>
+        </div>
+
+        <div class="mb-3">
+            <label>Técnico</label>
+            <select name="tecnico" class="form-control" required>
+                {% for t in tecnicos %}
+                    <option value="{{ t.id }}"
+                        {% if t.id == certificado.tecnico.id %}selected{% endif %}>
+                        {{ t.nombre }} {{ t.apellido }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <button type="submit" class="btn btn-success">
+            Guardar cambios
+        </button>
+
+        <a href="/listarCertificados/" class="btn btn-secondary">
+            Cancelar
+        </a>
+
+    </form>
+
+</div>
+
+{% endblock %}

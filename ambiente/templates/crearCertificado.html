@@ -1,0 +1,74 @@
+{% extends "./plantillaG.html" %}
+
+{% block contenido %}
+
+<div class="container mt-4">
+
+    <h1>Registrar Certificado</h1>
+
+    <form action="/crearCertificado/" method="POST">
+
+        {% csrf_token %}
+
+        <div class="mb-3">
+            <label>Nombre del Certificado</label>
+            <input
+                type="text"
+                name="nombre"
+                class="form-control"
+                required
+                maxlength="100">
+        </div>
+
+        <div class="mb-3">
+            <label>Descripción</label>
+            <textarea
+                name="descripcion"
+                class="form-control"
+                required
+                maxlength="255"></textarea>
+        </div>
+
+        <div class="mb-3">
+            <label>Fecha de Emisión</label>
+            <input
+                type="date"
+                name="fecha_emision"
+                class="form-control"
+                required>
+        </div>
+
+        <div class="mb-3">
+            <label>Fecha de Vencimiento</label>
+            <input
+                type="date"
+                name="fecha_vencimiento"
+                class="form-control"
+                required>
+        </div>
+
+        <div class="mb-3">
+            <label>Técnico</label>
+            <select name="tecnico" class="form-control" required>
+                <option value="">-- Seleccione un técnico --</option>
+                {% for t in tecnicos %}
+                    <option value="{{ t.id }}">
+                        {{ t.nombre }} {{ t.apellido }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <button type="submit" class="btn btn-success">
+            Guardar
+        </button>
+
+        <a href="/listarCertificados/" class="btn btn-secondary">
+            Cancelar
+        </a>
+
+    </form>
+
+</div>
+
+{% endblock %}

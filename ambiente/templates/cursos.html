@@ -1,0 +1,35 @@
+{% extends "./plantillaG.html" %}
+
+{% block contenido %}
+
+<div class="container mt-5">
+
+    <h2 class="text-center mb-4">Listado de Técnicos</h2>
+
+    <table class="table table-bordered table-striped">
+        <thead>
+            <tr>
+                <th>Nombre</th>
+                <th>Apellido</th>
+                <th>Especialidad</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for tecnico in tecnicos %}
+            <tr>
+                <td>{{ tecnico.nombre }}</td>
+                <td>{{ tecnico.apellido }}</td>
+                <td>{{ tecnico.especialidad }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="3" class="text-center">No existen técnicos registrados.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+</div>
+
+{% endblock %}

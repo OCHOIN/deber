@@ -1,0 +1,80 @@
+{% extends "./plantillaG.html" %}
+
+{% block contenido %}
+
+<div class="container mt-4">
+
+    <h1>Editar Técnico</h1>
+
+    <form method="POST">
+
+        {% csrf_token %}
+
+        <div class="mb-3">
+            <label>Nombre</label>
+            <input
+                type="text"
+                name="nombre"
+                class="form-control"
+                value="{{ tecnico.nombre }}"
+                required
+                maxlength="100">
+        </div>
+
+        <div class="mb-3">
+            <label>Apellido</label>
+            <input
+                type="text"
+                name="apellido"
+                class="form-control"
+                value="{{ tecnico.apellido }}"
+                required
+                maxlength="100">
+        </div>
+
+        <div class="mb-3">
+            <label>Correo</label>
+            <input
+                type="email"
+                name="correo"
+                class="form-control"
+                value="{{ tecnico.correo }}"
+                required>
+        </div>
+
+        <div class="mb-3">
+            <label>Teléfono</label>
+            <input
+                type="tel"
+                name="telefono"
+                class="form-control"
+                value="{{ tecnico.telefono }}"
+                required
+                maxlength="10"
+                pattern="[0-9]{10}">
+        </div>
+
+        <div class="mb-3">
+            <label>Especialidad</label>
+            <input
+                type="text"
+                name="especialidad"
+                class="form-control"
+                value="{{ tecnico.especialidad }}"
+                required
+                maxlength="100">
+        </div>
+
+        <button type="submit" class="btn btn-success">
+            Guardar cambios
+        </button>
+
+        <a href="/listarTecnicos/" class="btn btn-secondary">
+            Cancelar
+        </a>
+
+    </form>
+
+</div>
+
+{% endblock %}
