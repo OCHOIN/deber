@@ -1,3 +1,5 @@
+{% load static %}
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -5,20 +7,25 @@
     <title>Certificado</title>
 
     <style>
-        body {
-            font-family: Arial;
-            text-align: center;
-            margin-top: 50px;
-            background: #f4f4f4;
+        body{
+            font-family: Arial, Helvetica, sans-serif;
+            background:#f4f4f4;
         }
 
-        .card {
-            background: white;
-            border: 1px solid #ddd;
-            padding: 20px;
-            width: 400px;
-            margin: auto;
-            border-radius: 10px;
+        .card{
+            width:450px;
+            margin:40px auto;
+            background:#fff;
+            border-radius:10px;
+            box-shadow:0 0 10px rgba(0,0,0,.2);
+            padding:20px;
+            text-align:center;
+        }
+
+        #qrCode{
+            margin-top:20px;
+            display:flex;
+            justify-content:center;
         }
     </style>
 </head>
@@ -29,24 +36,45 @@
 
     <h2>{{ certificado.nombre }}</h2>
 
+    <hr>
+
+    <p><strong>ID:</strong> {{ certificado.id }}</p>
+
     <p>
-        <strong>Curso:</strong>
-        {{ certificado.tecnico.especialidad }}
+        <strong>Técnico:</strong>
+        {{ certificado.tecnico.nombre }}
+        {{ certificado.tecnico.apellido }}
     </p>
 
-    <div id="qrCode" style="margin-top:20px;"></div>
+    <p>
+        <strong>Correo:</strong>
+        {{ certificado.tecnico.correo }}
+    </p>
+
+    <div id="qrCode"></div>
 
 </div>
 
-<!-- QR -->
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="{% static 'js/qrcode.min.js' %}"></script>
 
 <script>
-    new QRCode(document.getElementById("qrCode"), {
-        text: "http://127.0.0.1:8000/verCertificado/{{ certificado.id }}/",
-        width: 180,
-        height: 180
+
+window.onload = function(){
+
+    var informacion =
+        "ID: {{ certificado.id }}\n" +
+        "Nombre: {{ certificado.tecnico.nombre }} {{ certificado.tecnico.apellido }}\n" +
+        "Correo: {{ certificado.tecnico.correo }}\n" +
+        "URL: http://127.0.0.1:8000/verCertificado/{{ certificado.id }}/";
+
+    new QRCode(document.getElementById("qrCode"),{
+        text: informacion,
+        width:180,
+        height:180
     });
+
+};
+
 </script>
 
 </body>

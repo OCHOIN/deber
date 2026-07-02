@@ -6,60 +6,71 @@
 
     <h1>Registrar Curso</h1>
 
-    <form action="/crearCurso/" method="POST">
+    <form action="/crearCurso/" method="POST" id="formCrearCurso">
 
         {% csrf_token %}
 
+        <!-- Nombre del Curso -->
         <div class="mb-3">
             <label>Nombre del Curso</label>
             <input
                 type="text"
                 name="nombre"
+                id="nombre"
                 class="form-control"
-                required
                 maxlength="100">
+            <span class="error" id="error_nombre"></span>
         </div>
 
+        <!-- Descripción -->
         <div class="mb-3">
             <label>Descripción</label>
             <textarea
                 name="descripcion"
+                id="descripcion"
                 class="form-control"
-                required
                 maxlength="255"></textarea>
+            <span class="error" id="error_descripcion"></span>
         </div>
 
+        <!-- Duración (horas) -->
         <div class="mb-3">
             <label>Duración (horas)</label>
             <input
                 type="number"
                 name="duracion"
+                id="duracion"
                 class="form-control"
-                required
                 min="1">
+            <span class="error" id="error_duracion"></span>
         </div>
 
+        <!-- Fecha de Inicio -->
         <div class="mb-3">
             <label>Fecha de Inicio</label>
             <input
                 type="date"
                 name="fecha_inicio"
-                class="form-control"
-                required>
+                id="fecha_inicio"
+                class="form-control">
+            <span class="error" id="error_fecha_inicio"></span>
         </div>
 
+        <!-- Fecha de Fin -->
         <div class="mb-3">
             <label>Fecha de Fin</label>
             <input
                 type="date"
                 name="fecha_fin"
-                class="form-control"
-                required>
+                id="fecha_fin"
+                class="form-control">
+            <span class="error" id="error_fecha_fin"></span>
         </div>
 
+        <!-- Técnico Responsable -->
         <div class="mb-3">
             <label>Técnico Responsable</label>
-            <select name="tecnico" class="form-control" required>
+            <select name="tecnico" id="tecnico" class="form-control">
                 <option value="">-- Seleccione un técnico --</option>
                 {% for t in tecnicos %}
                     <option value="{{ t.id }}">
@@ -67,6 +78,7 @@
                     </option>
                 {% endfor %}
             </select>
+            <span class="error" id="error_tecnico"></span>
         </div>
 
         <button type="submit" class="btn btn-success">
@@ -80,5 +92,111 @@
     </form>
 
 </div>
+
+<!-- Estilos para validación -->
+<style>
+    .error {
+        color: red;
+        font-size: 14px;
+        display: block;
+        margin-top: 5px;
+    }
+    .input-error {
+        border: 2px solid red !important;
+    }
+    .input-success {
+        border: 2px solid #28a745 !important;
+    }
+</style>
+
+<!-- Script de validación -->
+<script>
+document.getElementById("formCrearCurso").addEventListener("submit", function(e) {
+    let valido = true;
+
+    // Limpiar mensajes y clases anteriores
+    document.querySelectorAll(".error").forEach(el => el.textContent = "");
+    document.querySelectorAll("input, select, textarea").forEach(el => {
+        el.classList.remove("input-error", "input-success");
+    });
+
+    // Validar nombre
+    const nombre = document.getElementById("nombre");
+    if (nombre.value.trim() === "") {
+        document.getElementById("error_nombre").textContent = "El nombre del curso es obligatorio.";
+        nombre.classList.add("input-error");
+        valido = false;
+    } else {
+        nombre.classList.add("input-success");
+    }
+
+    // Validar descripción
+    const descripcion = document.getElementById("descripcion");
+    if (descripcion.value.trim() === "") {
+        document.getElementById("error_descripcion").textContent = "La descripción es obligatoria.";
+        descripcion.classList.add("input-error");
+        valido = false;
+    } else {
+        descripcion.classList.add("input-success");
+    }
+
+    // Validar duración
+    const duracion = document.getElementById("duracion");
+    if (duracion.value.trim() === "") {
+        document.getElementById("error_duracion").textContent = "La duración es obligatoria.";
+        duracion.classList.add("input-error");
+        valido = false;
+    } else if (parseInt(duracion.value) < 1) {
+        document.getElementById("error_duracion").textContent = "La duración debe ser al menos 1 hora.";
+        duracion.classList.add("input-error");
+        valido = false;
+    } else {
+        duracion.classList.add("input-success");
+    }
+
+    // Validar fecha de inicio
+    const fechaInicio = document.getElementById("fecha_inicio");
+    if (fechaInicio.value === "") {
+        document.getElementById("error_fecha_inicio").textContent = "La fecha de inicio es obligatoria.";
+        fechaInicio.classList.add("input-error");
+        valido = false;
+    } else {
+        fechaInicio.classList.add("input-success");
+    }
+
+    // Validar fecha de fin
+    const fechaFin = document.getElementById("fecha_fin");
+    if (fechaFin.value === "") {
+        document.getElementById("error_fecha_fin").textContent = "La fecha de fin es obligatoria.";
+        fechaFin.classList.add("input-error");
+        valido = false;
+    } else if (fechaInicio.value !== "" && fechaFin.value <= fechaInicio.value) {
+        document.getElementById("error_fecha_fin").textContent = "La fecha de fin debe ser posterior a la fecha de inicio.";
+        fechaFin.classList.add("input-error");
+        valido = false;
+    } else {
+        fechaFin.classList.add("input-success");
+    }
+
+    // Validar técnico
+    const tecnico = document.getElementById("tecnico");
+    if (tecnico.value === "") {
+        document.getElementById("error_tecnico").textContent = "Debe seleccionar un técnico responsable.";
+        tecnico.classList.add("input-error");
+        valido = false;
+    } else {
+        tecnico.classList.add("input-success");
+    }
+
+    // Si hay errores, prevenir envío y hacer scroll al primero
+    if (!valido) {
+        e.preventDefault();
+        const primerError = document.querySelector(".input-error");
+        if (primerError) {
+            primerError.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+    }
+});
+</script>
 
 {% endblock %}

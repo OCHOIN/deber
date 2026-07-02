@@ -1,67 +1,98 @@
 {% extends "./plantillaG.html" %}
+{% load static %}
 
 {% block contenido %}
 
-<div class="container mt-4">
+<div class="container mt-5 mb-5">
 
-    <h1>Lista de Técnicos</h1>
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Listado de Técnicos</h2>
 
-    <br>
+        <a href="/crearTecnico/" class="btn btn-success">
+            <i class="fa fa-plus"></i> Nuevo Técnico
+        </a>
+    </div>
 
-    <a href="/crearTecnico/" class="btn btn-primary">
-        Agregar Técnico
-    </a>
+    <div class="table-responsive">
 
-    <br><br>
+        <table class="table table-bordered table-hover table-striped align-middle">
 
-    <table class="table table-bordered table-striped">
+            <thead class="table-dark text-center">
+                <tr>
+                    <th>Fotografía</th>
+                    <th>Nombre</th>
+                    <th>Apellido</th>
+                    <th>Correo</th>
+                    <th>Teléfono</th>
+                    <th>Especialidad</th>
+                    <th width="190">Acciones</th>
+                </tr>
+            </thead>
 
-        <thead>
-            <tr>
-                <th>Nombre</th>
-                <th>Apellido</th>
-                <th>Correo</th>
-                <th>Teléfono</th>
-                <th>Especialidad</th>
-                <th>Acciones</th>
-            </tr>
-        </thead>
+            <tbody>
 
-        <tbody>
+                {% for tecnico in tecnicos %}
 
-            {% for t in tecnicos %}
+                <tr>
 
-            <tr>
-                <td>{{ t.nombre }}</td>
-                <td>{{ t.apellido }}</td>
-                <td>{{ t.correo }}</td>
-                <td>{{ t.telefono }}</td>
-                <td>{{ t.especialidad }}</td>
+                    <td class="text-center">
+                        {% if tecnico.imagen %}
+                            <img
+                                src="{{ tecnico.imagen.url }}"
+                                alt="{{ tecnico.nombre }}"
+                                class="rounded-circle border shadow-sm"
+                                width="80"
+                                height="80"
+                                style="object-fit: cover;">
+                        {% else %}
+                            <img
+                                src="{% static 'img/user.png' %}"
+                                alt="Sin imagen"
+                                class="rounded-circle border shadow-sm"
+                                width="80"
+                                height="80"
+                                style="object-fit: cover;">
+                        {% endif %}
+                    </td>
 
-                <td>
-                    <a href="/editarTecnico/{{ t.id }}/" class="btn btn-warning btn-sm">
-                        Editar
-                    </a>
+                    <td>{{ tecnico.nombre }}</td>
+                    <td>{{ tecnico.apellido }}</td>
+                    <td>{{ tecnico.correo }}</td>
+                    <td>{{ tecnico.telefono }}</td>
+                    <td>{{ tecnico.especialidad }}</td>
 
-                    <a href="/eliminarTecnico/{{ t.id }}/" class="btn btn-danger btn-sm" onclick="return confirm('¿Estás seguro de que deseas eliminar este técnico?');">
-                        Eliminar
-                    </a>
-                </td>
-            </tr>
+                    <td class="text-center">
 
-            {% empty %}
+                        <a href="/editarTecnico/{{ tecnico.id }}/"
+                           class="btn btn-warning btn-sm">
+                            <i class="fa fa-edit"></i> Editar
+                        </a>
 
-            <tr>
-                <td colspan="6" class="text-center">
-                    No existen técnicos registrados.
-                </td>
-            </tr>
+                        <a href="/eliminarTecnico/{{ tecnico.id }}/"
+                           class="btn btn-danger btn-sm"
+                           onclick="return confirm('¿Está seguro de eliminar este técnico?');">
+                            <i class="fa fa-trash"></i> Eliminar
+                        </a>
 
-            {% endfor %}
+                    </td>
 
-        </tbody>
+                </tr>
 
-    </table>
+                {% empty %}
+
+                <tr>
+                    <td colspan="7" class="text-center">
+                        No existen técnicos registrados.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
 
 </div>
 

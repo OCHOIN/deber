@@ -1,31 +1,93 @@
 from django.shortcuts import render, redirect, get_object_or_404
+from django.contrib import messages
 from .models import tecnico, cursos, certificados
+
 
 def index(request):
     return render(request, "index.html")
+
+
 # ==========================
-# TECNICOS
+# TÉCNICOS
 # ==========================
 
 def listarTecnicos(request):
     tecnicos = tecnico.objects.all()
-    return render(request, "listarTecnicos.html", {
-        "tecnicos": tecnicos
-    })
+    return render(request, "listarTecnicos.html", {"tecnicos": tecnicos})
+
+
+def crearTecnico(request):
+    if request.method == "POST":
+        nombre = request.POST.get("nombre", "").strip()
+        apellido = request.POST.get("apellido", "").strip()
+        correo = request.POST.get("correo", "").strip()
+        telefono = request.POST.get("telefono", "").strip()
+        especialidad = request.POST.get("especialidad", "").strip()
+        imagen = request.FILES.get("imagen")           # <-- Nuevo
+
+        errores = []
+        if not nombre:
+            errores.append("El nombre es obligatorio.")
+        if not apellido:
+            errores.append("El apellido es obligatorio.")
+        if not correo:
+            errores.append("El correo es obligatorio.")
+        if not telefono:
+            errores.append("El teléfono es obligatorio.")
+        if not especialidad:
+            errores.append("La especialidad es obligatoria.")
+
+        if errores:
+            for error in errores:
+                messages.error(request, error)
+            return render(request, "crearTecnico.html", {
+                "datos": request.POST
+            })
+        else:
+            nuevo = tecnico.objects.create(
+                nombre=nombre,
+                apellido=apellido,
+                correo=correo,
+                telefono=telefono,
+                especialidad=especialidad
+            )
+            if imagen:                                 # <-- Guardar imagen solo si se subió
+                nuevo.imagen = imagen
+                nuevo.save()
+            messages.success(request, "Técnico registrado correctamente.")
+            return redirect("/listarTecnicos/")
+
+    return render(request, "crearTecnico.html")
 
 
 def editarTecnico(request, id):
-    tecnicoEditar = get_object_or_404(tecnico, id=id)
+    tecnicoEditar = get_object_or_404(tecnico, pk=id)
 
     if request.method == "POST":
-        tecnicoEditar.nombre = request.POST["nombre"]
-        tecnicoEditar.apellido = request.POST["apellido"]
-        tecnicoEditar.correo = request.POST["correo"]
-        tecnicoEditar.telefono = request.POST["telefono"]
-        tecnicoEditar.especialidad = request.POST["especialidad"]
-        tecnicoEditar.save()
 
-        return redirect('/listarTecnicos/')
+        tecnicoEditar.nombre = request.POST.get("nombre", "").strip()
+        tecnicoEditar.apellido = request.POST.get("apellido", "").strip()
+        tecnicoEditar.correo = request.POST.get("correo", "").strip()
+        tecnicoEditar.telefono = request.POST.get("telefono", "").strip()
+        tecnicoEditar.especialidad = request.POST.get("especialidad", "").strip()
+
+        if request.FILES.get("imagen"):
+            tecnicoEditar.imagen = request.FILES["imagen"]
+
+        if not tecnicoEditar.nombre:
+            messages.error(request, "El nombre es obligatorio.")
+        elif not tecnicoEditar.apellido:
+            messages.error(request, "El apellido es obligatorio.")
+        elif not tecnicoEditar.correo:
+            messages.error(request, "El correo es obligatorio.")
+        elif not tecnicoEditar.telefono:
+            messages.error(request, "El teléfono es obligatorio.")
+        elif not tecnicoEditar.especialidad:
+            messages.error(request, "La especialidad es obligatoria.")
+        else:
+            tecnicoEditar.save()
+            messages.success(request, "Técnico actualizado correctamente.")
+            return redirect("/listarTecnicos/")
 
     return render(request, "editarTecnico.html", {
         "tecnico": tecnicoEditar
@@ -33,167 +95,261 @@ def editarTecnico(request, id):
 
 
 def eliminarTecnico(request, id):
-    tecnicoEliminar = get_object_or_404(tecnico, id=id)
-    tecnicoEliminar.delete()
-    return redirect('/listarTecnicos/')
+    # Buscar el técnico
+    t = get_object_or_404(tecnico, pk=id)
 
+    # Eliminar la imagen del directorio media si existe
+    if t.imagen:
+        t.imagen.delete(save=False)
+
+    # Eliminar el registro de la base de datos
+    t.delete()
+
+    # Mensaje de confirmación
+    messages.success(request, "Técnico eliminado correctamente.")
+
+    # Redireccionar al listado
+    return redirect("/listarTecnicos/")
 
 # ==========================
-# CURSOS
+# CURSOS (sin cambios)
 # ==========================
 
 def listarCursos(request):
-    listaCursos = cursos.objects.all()
+    cursos_list = cursos.objects.select_related("tecnico").all()
+    return render(request, "listarCursos.html", {"cursos": cursos_list})
 
-    return render(request, "listarCursos.html", {
-        "cursos": listaCursos
-    })
+
+def crearCurso(request):
+    tecnicos = tecnico.objects.all()
+    if request.method == "POST":
+        nombre = request.POST.get("nombre", "").strip()
+        descripcion = request.POST.get("descripcion", "").strip()
+        duracion = request.POST.get("duracion", "").strip()
+        fecha_inicio = request.POST.get("fecha_inicio", "")
+        fecha_fin = request.POST.get("fecha_fin", "")
+        tecnico_id = request.POST.get("tecnico", "")
+
+        errores = []
+        if not nombre:
+            errores.append("El nombre del curso es obligatorio.")
+        if not descripcion:
+            errores.append("La descripción es obligatoria.")
+        if not duracion or not duracion.isdigit() or int(duracion) <= 0:
+            errores.append("La duración debe ser un número positivo.")
+        if not fecha_inicio:
+            errores.append("La fecha de inicio es obligatoria.")
+        if not fecha_fin:
+            errores.append("La fecha de fin es obligatoria.")
+        if not tecnico_id:
+            errores.append("Debe seleccionar un técnico.")
+
+        if not errores:
+            try:
+                tecnico_obj = tecnico.objects.get(id=int(tecnico_id))
+                cursos.objects.create(
+                    nombre=nombre,
+                    descripcion=descripcion,
+                    duracion=int(duracion),
+                    fecha_inicio=fecha_inicio,
+                    fecha_fin=fecha_fin,
+                    tecnico=tecnico_obj
+                )
+                messages.success(request, "Curso registrado correctamente.")
+                return redirect("/listarCursos/")
+            except tecnico.DoesNotExist:
+                errores.append("El técnico seleccionado no existe.")
+            except Exception as e:
+                errores.append(f"Error al guardar el curso: {str(e)}")
+
+        for error in errores:
+            messages.error(request, error)
+        return render(request, "crearCurso.html", {
+            "tecnicos": tecnicos,
+            "datos": request.POST
+        })
+
+    return render(request, "crearCurso.html", {"tecnicos": tecnicos})
 
 
 def editarCurso(request, id):
-    cursoEditar = get_object_or_404(cursos, id=id)
+    curso = get_object_or_404(cursos, id=id)
     tecnicos = tecnico.objects.all()
-
     if request.method == "POST":
-        cursoEditar.nombre = request.POST["nombre"]
-        cursoEditar.descripcion = request.POST["descripcion"]
-        cursoEditar.duracion = request.POST["duracion"]
-        cursoEditar.fecha_inicio = request.POST["fecha_inicio"]
-        cursoEditar.fecha_fin = request.POST["fecha_fin"]
-        cursoEditar.tecnico = tecnico.objects.get(id=request.POST["tecnico"])
-        cursoEditar.save()
+        curso.nombre = request.POST.get("nombre", "").strip()
+        curso.descripcion = request.POST.get("descripcion", "").strip()
+        curso.duracion = request.POST.get("duracion", "").strip()
+        curso.fecha_inicio = request.POST.get("fecha_inicio", "")
+        curso.fecha_fin = request.POST.get("fecha_fin", "")
+        tecnico_id = request.POST.get("tecnico", "")
 
-        return redirect('/listarCursos/')
+        errores = []
+        if not curso.nombre:
+            errores.append("El nombre del curso es obligatorio.")
+        if not curso.descripcion:
+            errores.append("La descripción es obligatoria.")
+        if not curso.duracion or not str(curso.duracion).isdigit() or int(curso.duracion) <= 0:
+            errores.append("La duración debe ser un número positivo.")
+        if not curso.fecha_inicio:
+            errores.append("La fecha de inicio es obligatoria.")
+        if not curso.fecha_fin:
+            errores.append("La fecha de fin es obligatoria.")
+        if not tecnico_id:
+            errores.append("Debe seleccionar un técnico.")
 
-    return render(request, "editarCurso.html", {
-        "curso": cursoEditar,
-        "tecnicos": tecnicos
-    })
+        if not errores:
+            try:
+                curso.tecnico = tecnico.objects.get(id=int(tecnico_id))
+                curso.save()
+                messages.success(request, "Curso actualizado correctamente.")
+                return redirect("/listarCursos/")
+            except tecnico.DoesNotExist:
+                errores.append("El técnico seleccionado no existe.")
+            except Exception as e:
+                errores.append(f"Error al actualizar: {str(e)}")
+
+        for error in errores:
+            messages.error(request, error)
+        return render(request, "editarCurso.html", {
+            "curso": curso,
+            "tecnicos": tecnicos
+        })
+
+    return render(request, "editarCurso.html", {"curso": curso, "tecnicos": tecnicos})
 
 
 def eliminarCurso(request, id):
-    cursoEliminar = get_object_or_404(cursos, id=id)
-    cursoEliminar.delete()
-    return redirect('/listarCursos/')
+    curso = get_object_or_404(cursos, id=id)
+    curso.delete()
+    messages.success(request, "Curso eliminado correctamente.")
+    return redirect("/listarCursos/")
 
 
 # ==========================
-# CERTIFICADOS
+# CERTIFICADOS (sin cambios)
 # ==========================
 
 def listarCertificados(request):
-    listaCertificados = certificados.objects.all()
+    certificados_list = certificados.objects.select_related("tecnico").all()
+    return render(request, "listarCertificados.html", {"certificados": certificados_list})
 
-    return render(request, "listarCertificados.html", {
-        "certificados": listaCertificados
-    })
+
+def crearCertificado(request):
+    tecnicos = tecnico.objects.all()
+    if request.method == "POST":
+        nombre = request.POST.get("nombre", "").strip()
+        descripcion = request.POST.get("descripcion", "").strip()
+        fecha_emision = request.POST.get("fecha_emision", "")
+        fecha_vencimiento = request.POST.get("fecha_vencimiento", "")
+        tecnico_id = request.POST.get("tecnico", "")
+
+        errores = []
+        if not nombre:
+            errores.append("El nombre del certificado es obligatorio.")
+        if not descripcion:
+            errores.append("La descripción es obligatoria.")
+        if not fecha_emision:
+            errores.append("La fecha de emisión es obligatoria.")
+        if not fecha_vencimiento:
+            errores.append("La fecha de vencimiento es obligatoria.")
+        if not tecnico_id:
+            errores.append("Debe seleccionar un técnico.")
+
+        if not errores:
+            try:
+                tecnico_obj = tecnico.objects.get(id=int(tecnico_id))
+                certificados.objects.create(
+                    nombre=nombre,
+                    descripcion=descripcion,
+                    fecha_emision=fecha_emision,
+                    fecha_vencimiento=fecha_vencimiento,
+                    tecnico=tecnico_obj
+                )
+                messages.success(request, "Certificado registrado correctamente.")
+                return redirect("/listarCertificados/")
+            except tecnico.DoesNotExist:
+                errores.append("El técnico seleccionado no existe.")
+            except Exception as e:
+                errores.append(f"Error al guardar: {str(e)}")
+
+        for error in errores:
+            messages.error(request, error)
+        return render(request, "crearCertificado.html", {
+            "tecnicos": tecnicos,
+            "datos": request.POST
+        })
+
+    return render(request, "crearCertificado.html", {"tecnicos": tecnicos})
 
 
 def editarCertificado(request, id):
-    certificadoEditar = get_object_or_404(certificados, id=id)
+    cert = get_object_or_404(certificados, id=id)
     tecnicos = tecnico.objects.all()
 
     if request.method == "POST":
-        certificadoEditar.nombre = request.POST["nombre"]
-        certificadoEditar.descripcion = request.POST["descripcion"]
-        certificadoEditar.fecha_emision = request.POST["fecha_emision"]
-        certificadoEditar.fecha_vencimiento = request.POST["fecha_vencimiento"]
-        certificadoEditar.tecnico = tecnico.objects.get(id=request.POST["tecnico"])
-        certificadoEditar.save()
+        cert.nombre = request.POST.get("nombre", "").strip()
+        cert.descripcion = request.POST.get("descripcion", "").strip()
+        cert.fecha_emision = request.POST.get("fecha_emision", "")
+        cert.fecha_vencimiento = request.POST.get("fecha_vencimiento", "")
+        tecnico_id = request.POST.get("tecnico", "")
 
-        return redirect('/listarCertificados/')
+        errores = []
+
+        if not cert.nombre:
+            errores.append("El nombre es obligatorio.")
+
+        if not cert.descripcion:
+            errores.append("La descripción es obligatoria.")
+
+        if not cert.fecha_emision:
+            errores.append("La fecha de emisión es obligatoria.")
+
+        if not cert.fecha_vencimiento:
+            errores.append("La fecha de vencimiento es obligatoria.")
+
+        if not tecnico_id:
+            errores.append("Debe seleccionar un técnico.")
+
+        if not errores:
+            try:
+                cert.tecnico = tecnico.objects.get(id=tecnico_id)
+                cert.save()
+
+                messages.success(request, "Certificado actualizado correctamente.")
+
+                return redirect("/listarCertificados/")
+
+            except tecnico.DoesNotExist:
+                errores.append("El técnico seleccionado no existe.")
+
+            except Exception as e:
+                errores.append(f"Error al actualizar: {e}")
+
+        for error in errores:
+            messages.error(request, error)
+
+        return render(request, "editarCertificado.html", {
+            "certificado": cert,
+            "tecnicos": tecnicos
+        })
 
     return render(request, "editarCertificado.html", {
-        "certificado": certificadoEditar,
+        "certificado": cert,
         "tecnicos": tecnicos
     })
-
 
 def eliminarCertificado(request, id):
-    certificadoEliminar = get_object_or_404(certificados, id=id)
-    certificadoEliminar.delete()
-    return redirect('/listarCertificados/')
+    cert = get_object_or_404(certificados, id=id)
+    cert.delete()
+    messages.success(request, "Certificado eliminado correctamente.")
+    return redirect("/listarCertificados/")
 
-
-# ==========================
-# CREAR TÉCNICO
-# ==========================
-def crearTecnico(request):
-
-    if request.method == "POST":
-        tecnico.objects.create(
-            nombre=request.POST["nombre"],
-            apellido=request.POST["apellido"],
-            correo=request.POST["correo"],
-            telefono=request.POST["telefono"],
-            especialidad=request.POST["especialidad"]
-        )
-
-        return redirect('/listarTecnicos/')
-
-    return render(request, "crearTecnico.html")
-
-
-# ==========================
-# CREAR CURSO
-# ==========================
-def crearCurso(request):
-
-    tecnicos = tecnico.objects.all()
-
-    if request.method == "POST":
-
-        tecnicoSeleccionado = tecnico.objects.get(id=request.POST["tecnico"])
-
-        cursos.objects.create(
-            nombre=request.POST["nombre"],
-            descripcion=request.POST["descripcion"],
-            duracion=request.POST["duracion"],
-            fecha_inicio=request.POST["fecha_inicio"],
-            fecha_fin=request.POST["fecha_fin"],
-            tecnico=tecnicoSeleccionado
-        )
-
-        return redirect('/listarCursos/')
-
-    return render(request, "crearCurso.html", {
-        "tecnicos": tecnicos
-    })
-
-
-# ==========================
-# CREAR CERTIFICADO
-# ==========================
-def crearCertificado(request):
-
-    tecnicos = tecnico.objects.all()
-
-    if request.method == "POST":
-
-        tecnicoSeleccionado = tecnico.objects.get(id=request.POST["tecnico"])
-
-        certificados.objects.create(
-            nombre=request.POST["nombre"],
-            descripcion=request.POST["descripcion"],
-            fecha_emision=request.POST["fecha_emision"],
-            fecha_vencimiento=request.POST["fecha_vencimiento"],
-            tecnico=tecnicoSeleccionado
-        )
-
-        return redirect('/listarCertificados/')
-
-    return render(request, "crearCertificado.html", {
-        "tecnicos": tecnicos
-    })
 
 def descargarCertificado(request, id):
-    return render(request, "descargar.html", {
-        "id_certificado": id
-    })
+    # Lógica de descarga, si es necesario
+    return render(request, "descargar.html", {"id_certificado": id})
+
 
 def verCertificadoPublico(request, id):
     cert = get_object_or_404(certificados, id=id)
-
-    return render(request, "descargar.html", {
-        "certificado": cert
-    })
+    return render(request, "descargar.html", {"certificado": cert})

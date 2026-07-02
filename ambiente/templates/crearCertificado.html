@@ -6,50 +6,59 @@
 
     <h1>Registrar Certificado</h1>
 
-    <form action="/crearCertificado/" method="POST">
+    <form action="/crearCertificado/" method="POST" id="formCrearCertificado">
 
         {% csrf_token %}
 
+        <!-- Nombre del Certificado -->
         <div class="mb-3">
             <label>Nombre del Certificado</label>
             <input
                 type="text"
                 name="nombre"
+                id="nombre"
                 class="form-control"
-                required
                 maxlength="100">
+            <span class="error" id="error_nombre"></span>
         </div>
 
+        <!-- Descripción -->
         <div class="mb-3">
             <label>Descripción</label>
             <textarea
                 name="descripcion"
+                id="descripcion"
                 class="form-control"
-                required
                 maxlength="255"></textarea>
+            <span class="error" id="error_descripcion"></span>
         </div>
 
+        <!-- Fecha de Emisión -->
         <div class="mb-3">
             <label>Fecha de Emisión</label>
             <input
                 type="date"
                 name="fecha_emision"
-                class="form-control"
-                required>
+                id="fecha_emision"
+                class="form-control">
+            <span class="error" id="error_fecha_emision"></span>
         </div>
 
+        <!-- Fecha de Vencimiento -->
         <div class="mb-3">
             <label>Fecha de Vencimiento</label>
             <input
                 type="date"
                 name="fecha_vencimiento"
-                class="form-control"
-                required>
+                id="fecha_vencimiento"
+                class="form-control">
+            <span class="error" id="error_fecha_vencimiento"></span>
         </div>
 
+        <!-- Técnico -->
         <div class="mb-3">
             <label>Técnico</label>
-            <select name="tecnico" class="form-control" required>
+            <select name="tecnico" id="tecnico" class="form-control">
                 <option value="">-- Seleccione un técnico --</option>
                 {% for t in tecnicos %}
                     <option value="{{ t.id }}">
@@ -57,6 +66,7 @@
                     </option>
                 {% endfor %}
             </select>
+            <span class="error" id="error_tecnico"></span>
         </div>
 
         <button type="submit" class="btn btn-success">
@@ -70,5 +80,97 @@
     </form>
 
 </div>
+
+<!-- Estilos para validación -->
+<style>
+    .error {
+        color: red;
+        font-size: 14px;
+        display: block;
+        margin-top: 5px;
+    }
+    .input-error {
+        border: 2px solid red !important;
+    }
+    .input-success {
+        border: 2px solid #28a745 !important;
+    }
+</style>
+
+<!-- Script de validación -->
+<script>
+document.getElementById("formCrearCertificado").addEventListener("submit", function(e) {
+    let valido = true;
+
+    // Limpiar mensajes y clases anteriores
+    document.querySelectorAll(".error").forEach(el => el.textContent = "");
+    document.querySelectorAll("input, select, textarea").forEach(el => {
+        el.classList.remove("input-error", "input-success");
+    });
+
+    // Validar nombre
+    const nombre = document.getElementById("nombre");
+    if (nombre.value.trim() === "") {
+        document.getElementById("error_nombre").textContent = "El nombre del certificado es obligatorio.";
+        nombre.classList.add("input-error");
+        valido = false;
+    } else {
+        nombre.classList.add("input-success");
+    }
+
+    // Validar descripción
+    const descripcion = document.getElementById("descripcion");
+    if (descripcion.value.trim() === "") {
+        document.getElementById("error_descripcion").textContent = "La descripción es obligatoria.";
+        descripcion.classList.add("input-error");
+        valido = false;
+    } else {
+        descripcion.classList.add("input-success");
+    }
+
+    // Validar fecha de emisión
+    const fechaEmision = document.getElementById("fecha_emision");
+    if (fechaEmision.value === "") {
+        document.getElementById("error_fecha_emision").textContent = "La fecha de emisión es obligatoria.";
+        fechaEmision.classList.add("input-error");
+        valido = false;
+    } else {
+        fechaEmision.classList.add("input-success");
+    }
+
+    // Validar fecha de vencimiento
+    const fechaVencimiento = document.getElementById("fecha_vencimiento");
+    if (fechaVencimiento.value === "") {
+        document.getElementById("error_fecha_vencimiento").textContent = "La fecha de vencimiento es obligatoria.";
+        fechaVencimiento.classList.add("input-error");
+        valido = false;
+    } else if (fechaEmision.value !== "" && fechaVencimiento.value <= fechaEmision.value) {
+        document.getElementById("error_fecha_vencimiento").textContent = "La fecha de vencimiento debe ser posterior a la de emisión.";
+        fechaVencimiento.classList.add("input-error");
+        valido = false;
+    } else {
+        fechaVencimiento.classList.add("input-success");
+    }
+
+    // Validar técnico
+    const tecnico = document.getElementById("tecnico");
+    if (tecnico.value === "") {
+        document.getElementById("error_tecnico").textContent = "Debe seleccionar un técnico.";
+        tecnico.classList.add("input-error");
+        valido = false;
+    } else {
+        tecnico.classList.add("input-success");
+    }
+
+    // Si hay errores, prevenir envío y hacer scroll al primero
+    if (!valido) {
+        e.preventDefault();
+        const primerError = document.querySelector(".input-error");
+        if (primerError) {
+            primerError.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+    }
+});
+</script>
 
 {% endblock %}

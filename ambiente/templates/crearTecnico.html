@@ -6,71 +6,270 @@
 
     <h1>Registrar Técnico</h1>
 
-    <form action="/crearTecnico/" method="POST">
+    <form action="/crearTecnico/" method="POST" enctype="multipart/form-data" id="formCrearTecnico">
 
         {% csrf_token %}
 
+        <!-- Nombre -->
         <div class="mb-3">
             <label>Nombre</label>
             <input
                 type="text"
                 name="nombre"
+                id="nombre"
                 class="form-control"
-                required
                 maxlength="100">
+            <span class="error" id="error_nombre"></span>
         </div>
 
+        <!-- Apellido -->
         <div class="mb-3">
             <label>Apellido</label>
             <input
                 type="text"
                 name="apellido"
+                id="apellido"
                 class="form-control"
-                required
                 maxlength="100">
+            <span class="error" id="error_apellido"></span>
         </div>
 
+        <!-- Correo -->
         <div class="mb-3">
             <label>Correo</label>
             <input
                 type="email"
                 name="correo"
-                class="form-control"
-                required>
+                id="correo"
+                class="form-control">
+            <span class="error" id="error_correo"></span>
         </div>
 
+        <!-- Teléfono -->
         <div class="mb-3">
             <label>Teléfono</label>
             <input
                 type="tel"
                 name="telefono"
+                id="telefono"
                 class="form-control"
-                pattern="[0-9]{10}"
                 maxlength="10"
-                placeholder="0991234567"
-                required>
+                placeholder="0991234567">
+            <span class="error" id="error_telefono"></span>
         </div>
 
+        <!-- Especialidad -->
         <div class="mb-3">
             <label>Especialidad</label>
             <input
                 type="text"
                 name="especialidad"
+                id="especialidad"
                 class="form-control"
-                required
                 maxlength="100">
+            <span class="error" id="error_especialidad"></span>
         </div>
 
-        <button type="submit" class="btn btn-success">
+        <!-- Fotografía (Drag & Drop) -->
+        <div class="mb-3">
+            <label>Fotografía</label>
+            <input type="file" name="imagen" id="imagen" accept="image/*" style="display: none;">
+
+            <div id="dropZone" class="drop-zone">
+                <div id="mensajeInicial">
+                    <p style="font-weight: 500; margin: 0;">Arrastra una imagen aquí o haz clic</p>
+                    <p style="color: #999; font-size: 13px; margin: 5px 0 0 0;">JPG, JPEG, PNG</p>
+                </div>
+                <img id="vistaPrevia" style="display: none; max-width: 100%; max-height: 250px; border-radius: 8px;">
+            </div>
+            <span class="error" id="error_imagen"></span>
+        </div>
+
+        <button type="submit" class="btn btn-success mt-3">
             Guardar
         </button>
 
-        <a href="/listarTecnicos/" class="btn btn-secondary">
+        <a href="/listarTecnicos/" class="btn btn-secondary mt-3">
             Cancelar
         </a>
 
     </form>
 
 </div>
+
+<!-- Estilos para validación y drop zone -->
+<style>
+    .error {
+        color: red;
+        font-size: 14px;
+        display: block;
+        margin-top: 5px;
+    }
+    .input-error {
+        border: 2px solid red !important;
+    }
+    .input-success {
+        border: 2px solid #28a745 !important;
+    }
+
+    .drop-zone {
+        border: 2px dashed #ccc;
+        border-radius: 10px;
+        padding: 40px;
+        text-align: center;
+        cursor: pointer;
+        background: #fafafa;
+        transition: all 0.3s ease;
+    }
+    .drop-zone.drag-over {
+        border-color: #28a745;
+        background: #f0fff4;
+    }
+    .drop-zone.has-image {
+        border-color: #28a745;
+        background: #f0fff4;
+        padding: 15px;
+    }
+</style>
+
+<!-- Script de validación y drag & drop -->
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    // ====================
+    // Drag & Drop
+    // ====================
+    const dropZone = document.getElementById("dropZone");
+    const fileInput = document.getElementById("imagen");
+    const vistaPrevia = document.getElementById("vistaPrevia");
+    const mensajeInicial = document.getElementById("mensajeInicial");
+    const errorImagen = document.getElementById("error_imagen");
+
+    dropZone.addEventListener("click", () => fileInput.click());
+
+    fileInput.addEventListener("change", () => {
+        if (fileInput.files.length > 0) mostrarImagen(fileInput.files[0]);
+    });
+
+    dropZone.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        dropZone.classList.add("drag-over");
+    });
+
+    dropZone.addEventListener("dragleave", (e) => {
+        e.preventDefault();
+        dropZone.classList.remove("drag-over");
+    });
+
+    dropZone.addEventListener("drop", (e) => {
+        e.preventDefault();
+        dropZone.classList.remove("drag-over");
+        const archivo = e.dataTransfer.files[0];
+        if (archivo) mostrarImagen(archivo);
+    });
+
+    function mostrarImagen(archivo) {
+        const extension = archivo.name.split('.').pop().toLowerCase();
+        if (extension !== "jpg" && extension !== "jpeg" && extension !== "png") {
+            errorImagen.textContent = "Solo se permiten imágenes JPG, JPEG, PNG.";
+            return;
+        }
+        errorImagen.textContent = "";
+
+        const dt = new DataTransfer();
+        dt.items.add(archivo);
+        fileInput.files = dt.files;
+
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            vistaPrevia.src = e.target.result;
+            vistaPrevia.style.display = "block";
+            mensajeInicial.style.display = "none";
+            dropZone.classList.add("has-image");
+        };
+        reader.readAsDataURL(archivo);
+    }
+
+    // ====================
+    // Validación del formulario
+    // ====================
+    document.getElementById("formCrearTecnico").addEventListener("submit", function(e) {
+        let valido = true;
+
+        // Limpiar mensajes y clases
+        document.querySelectorAll(".error").forEach(el => el.textContent = "");
+        document.querySelectorAll("input:not([type=file]), select, textarea").forEach(el => {
+            el.classList.remove("input-error", "input-success");
+        });
+        document.querySelectorAll(".drop-zone").forEach(el => el.classList.remove("error-zone"));
+
+        // Validar nombre
+        const nombre = document.getElementById("nombre");
+        if (nombre.value.trim() === "") {
+            document.getElementById("error_nombre").textContent = "El nombre es obligatorio.";
+            nombre.classList.add("input-error");
+            valido = false;
+        } else {
+            nombre.classList.add("input-success");
+        }
+
+        // Validar apellido
+        const apellido = document.getElementById("apellido");
+        if (apellido.value.trim() === "") {
+            document.getElementById("error_apellido").textContent = "El apellido es obligatorio.";
+            apellido.classList.add("input-error");
+            valido = false;
+        } else {
+            apellido.classList.add("input-success");
+        }
+
+        // Validar correo
+        const correo = document.getElementById("correo");
+        if (correo.value.trim() === "") {
+            document.getElementById("error_correo").textContent = "El correo es obligatorio.";
+            correo.classList.add("input-error");
+            valido = false;
+        } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo.value.trim())) {
+            document.getElementById("error_correo").textContent = "Ingrese un correo electrónico válido.";
+            correo.classList.add("input-error");
+            valido = false;
+        } else {
+            correo.classList.add("input-success");
+        }
+
+        // Validar teléfono
+        const telefono = document.getElementById("telefono");
+        if (telefono.value.trim() === "") {
+            document.getElementById("error_telefono").textContent = "El teléfono es obligatorio.";
+            telefono.classList.add("input-error");
+            valido = false;
+        } else if (!/^[0-9]{10}$/.test(telefono.value.trim())) {
+            document.getElementById("error_telefono").textContent = "Debe tener exactamente 10 dígitos numéricos.";
+            telefono.classList.add("input-error");
+            valido = false;
+        } else {
+            telefono.classList.add("input-success");
+        }
+
+        // Validar especialidad
+        const especialidad = document.getElementById("especialidad");
+        if (especialidad.value.trim() === "") {
+            document.getElementById("error_especialidad").textContent = "La especialidad es obligatoria.";
+            especialidad.classList.add("input-error");
+            valido = false;
+        } else {
+            especialidad.classList.add("input-success");
+        }
+
+        // La imagen es opcional, no se valida obligatoriedad
+
+        if (!valido) {
+            e.preventDefault();
+            const primerError = document.querySelector(".input-error") || document.querySelector(".drop-zone.error-zone");
+            if (primerError) primerError.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+    });
+});
+</script>
 
 {% endblock %}

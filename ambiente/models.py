@@ -1,12 +1,13 @@
 from django.db import models
 
 # Create your models here.
-class tecnico (models.Model):
+class tecnico(models.Model):
     nombre = models.CharField(max_length=100)
     apellido = models.CharField(max_length=100)
     correo = models.EmailField()
     telefono = models.CharField(max_length=20)
     especialidad = models.CharField(max_length=100)
+    imagen = models.ImageField(upload_to='tecnicos/', null=True, blank=True)  # <-- nuevo campo
 
     def __str__(self):
         return f"{self.nombre} {self.apellido}"
